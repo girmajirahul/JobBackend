@@ -30,49 +30,125 @@ exports.createJob = async (req, res) => {
 
 
 //jobs bulk import
-exports.bulkImportJobs = async (req, res) => {
+// exports.bulkImportJobs = async (req, res) => {
 
+//   try {
+
+//     const jobs = [];
+
+//     fs.createReadStream(req.file.path)
+//       .pipe(csv())
+//       .on("data", (row) => {
+
+//         jobs.push({
+//           title: row.title,
+//           description: row.description,
+//           location: row.location,
+//           salary: row.salary,
+//           skills: row.skills ? row.skills.split(",") : [],
+//           company: req.user._id
+//         });
+
+//       })
+//       .on("end", async () => {
+
+//         await Job.insertMany(jobs);
+
+//         res.json({
+//           success:true,
+//           message: "Jobs imported successfully",
+//           totalJobs: jobs.length
+//         });
+
+//         fs.unlinkSync(req.file.path);
+
+//       });
+
+//   } catch (error) {
+
+//     res.status(500).json({
+//       message: error.message
+//     });
+
+//   }
+
+// };
+
+exports.bulkImportJobs = async (req, res) => {
   try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload a CSV file",
+      });
+    }
 
     const jobs = [];
 
     fs.createReadStream(req.file.path)
       .pipe(csv())
       .on("data", (row) => {
-
         jobs.push({
-          title: row.title,
-          description: row.description,
-          location: row.location,
+          title: row.title?.trim(),
+          description: row.description?.trim(),
+          location: row.location?.trim(),
           salary: row.salary,
-          skills: row.skills ? row.skills.split(",") : [],
-          company: req.user._id
+          skills: row.skills
+            ? row.skills.split(",").map((skill) => skill.trim())
+            : [],
+          company: req.user._id,
         });
-
       })
       .on("end", async () => {
+        try {
+          if (!jobs.length) {
+            return res.status(400).json({
+              success: false,
+              message: "CSV file contains no records",
+            });
+          }
 
-        await Job.insertMany(jobs);
+          const savedJobs = await Job.insertMany(jobs);
 
-        res.json({
-          success:true,
-          message: "Jobs imported successfully",
-          totalJobs: jobs.length
+          return res.status(200).json({
+            success: true,
+            message: "Jobs imported successfully",
+            totalJobs: savedJobs.length,
+          });
+        } catch (error) {
+          return res.status(500).json({
+            success: false,
+            message: error.message,
+          });
+        } finally {
+          // Delete uploaded file after processing
+          fs.unlink(req.file.path, (err) => {
+            if (err) {
+              console.error("File cleanup error:", err.message);
+            }
+          });
+        }
+      })
+      .on("error", (error) => {
+        console.error("CSV parsing error:", error);
+
+        fs.unlink(req.file.path, () => {});
+
+        return res.status(400).json({
+          success: false,
+          message: "Failed to read CSV file",
         });
-
-        fs.unlinkSync(req.file.path);
-
       });
-
   } catch (error) {
+    console.error("Bulk Import Error:", error);
 
-    res.status(500).json({
-      message: error.message
+    return res.status(500).json({
+      success: false,
+      message: error.message,
     });
-
   }
-
 };
+
 
 // GET ALL JOBS
 exports.getJobs = async (req, res) => {

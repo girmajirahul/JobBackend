@@ -31,7 +31,12 @@ exports.addEducation = async (req, res) => {
       { returnDocument: "after" }
     );
 
-    res.json(user);
+    // res.json(user);
+    res.status(200).json({
+      success:true,
+      message:"Education added Successfully",
+      data:user.education
+    })
 
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -245,7 +250,11 @@ exports.updateSkills = async (req, res) => {
       { returnDocument: "after" }
     );
 
-    res.json(user);
+    res.status(200).json({
+      success:true,
+      message:"Skills updated Successfully",
+      data:user.skills
+    })
 
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -268,6 +277,165 @@ exports.getProfile = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to fetch user data",
+    });
+  }
+};
+
+
+/** certifications api's  */
+
+exports.addCertification = async (req, res) => {
+  try {
+    const { title, issuer, year } = req.body;
+
+    if (!title || !issuer || !year) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide all certification details",
+        requiredFields: ["title", "issuer", "year"]
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      {
+        $push: {
+          certifications: { title, issuer, year }
+        }
+      },
+      {
+        new: true,
+        runValidators: true,
+        select: "certifications"
+      }
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: "Certification added successfully",
+      data: user.certifications
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+
+exports.getCertifications = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id)
+      .select("certifications");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: user.certifications
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+exports.updateCertification = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, issuer, year } = req.body;
+
+    const updates = {};
+
+    if (title !== undefined) updates["certifications.$.title"] = title;
+    if (issuer !== undefined) updates["certifications.$.issuer"] = issuer;
+    if (year !== undefined) updates["certifications.$.year"] = year;
+
+    const user = await User.findOneAndUpdate(
+      {
+        _id: req.user._id,
+        "certifications._id": id
+      },
+      { $set: updates },
+      {
+        new: true,
+        runValidators: true,
+        select: "certifications"
+      }
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Certification not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Certification updated successfully",
+      data: user.certifications
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+exports.deleteCertification = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      {
+        $pull: {
+          certifications: { _id: id }
+        }
+      },
+      {
+        new: true,
+        select: "certifications"
+      }
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Certification deleted successfully",
+      data: user.certifications
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message
     });
   }
 };

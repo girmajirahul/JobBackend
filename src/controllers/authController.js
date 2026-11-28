@@ -102,15 +102,6 @@ exports.sendOTP = async (req, res) => {
       <td align="center">
         <table width="500" cellpadding="0" cellspacing="0" style="background:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.1);">
 
-          <!-- Header Image -->
-          <tr>
-            <td>
-              <img src="https://job-backend-lac.vercel.app/images/jobboard.png" 
-                   alt="Security" 
-                   style="width:100%; height:180px; object-fit:cover;">
-            </td>
-          </tr>
-
           <!-- Content -->
           <tr>
             <td style="padding:25px; text-align:center;">
@@ -130,8 +121,8 @@ exports.sendOTP = async (req, res) => {
                 This OTP is valid for <b>5 minutes</b>.
               </p>
 
-              <!-- Button (optional if you add verify link later) -->
-              <a href="#" style="
+              <!-- Button (optional if you add verify link later) 
+              <a href="https://jobboard-rahul.vercel.app/login" style="
                 display:inline-block;
                 margin-top:20px;
                 padding:12px 25px;
@@ -142,7 +133,7 @@ exports.sendOTP = async (req, res) => {
                 font-size:14px;
               ">
                 Verify Now
-              </a>
+              </a> -->
 
               <p style="color:#999; font-size:12px; margin-top:20px;">
                 If you didn’t request this, you can safely ignore this email.

@@ -5,6 +5,6 @@ const protect = require("../middleware/authMiddleware");
 
 const { generateResume } = require("../controllers/resumeController");
 
-router.get("/generate", protect, generateResume);
+router.get("/generate/:id", generateResume);
 
 module.exports = router;

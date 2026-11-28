@@ -17,7 +17,11 @@ const {
   getEducation,
   getExperience,
   getProjects,
-  getSkills
+  getSkills,
+  addCertification,
+  getCertifications,
+  updateCertification,
+  deleteCertification
 } = require("../controllers/userController");
 
 router.put("/profile", protect, updateProfile);
@@ -38,5 +42,12 @@ router.get("/projects",protect,getProjects)
 
 router.get("/skills",protect,getSkills)
 router.put("/skills", protect, updateSkills);
+
+
+router.post("/certifications", protect, addCertification);
+router.get("/certifications", protect, getCertifications);
+router.put("/certifications/:id", protect, updateCertification);
+router.delete("/certifications/:id", protect, deleteCertification);
+
 
 module.exports = router;
